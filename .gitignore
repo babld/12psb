@@ -48,3 +48,5 @@ codeception.yml
 robots.txt
 frontend/web/google*
 node_modules
+# локальный скилл выкладки (репозиторий публичный)
+/.claude/skills/12psb-deploy/
