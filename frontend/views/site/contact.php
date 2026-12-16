@@ -91,7 +91,7 @@ $currentCity = \common\models\Contact::findOne([
                     <span><?=Yii::getAlias('@mail')?></span>
                 </a></p>
                 <div class="form-wrapper">
-                    <form class="send contacts__form" <?= YII_ENV == 'prod' ? "onsubmit=\"yaCounter24717443.reachGoal('SEARCH'); return true;\"" : ""?>>
+                    <?= \yii\helpers\Html::beginForm('/ajax-feedback', 'post', ['class' => 'send contacts__form']) ?>
                         <div class="border-emul mb-15">
                             <textarea name="mess" class="contacts__form-ta"
                                       placeholder="Есть вопросы по покупке стендов ТНВД и Common Rail? Я оперативно отвечу на них! Напишите Ваш вопрос здесь"></textarea>
@@ -106,7 +106,7 @@ $currentCity = \common\models\Contact::findOne([
                         <div class="border-emul clearfix">
                             <input type="submit" name="submit" value="Связаться со мной" class="but-default contacts__form-submit" />
                         </div>
-                    </form>
+                    <?= \yii\helpers\Html::endForm() ?>
                 </div>
             </div>
         </div>

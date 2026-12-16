@@ -135,7 +135,10 @@ $catalogLabel = 'Каталог';
         </div>
         <div class="header__forms">
             <?php $model = new \app\models\PhoneForm(); ?>
-            <?php $form = ActiveForm::begin(['options' => ['class' => 'header-form send2']]) ?>
+            <?php $form = ActiveForm::begin([
+                'action' => ['/ajax-feedback'],
+                'options' => ['class' => 'header-form send2'],
+            ]) ?>
                 <?= $form->field($model, 'phone')->textInput([
                     'placeholder' => 'Телефон',
                     'name' => 'phone',
@@ -148,6 +151,7 @@ $catalogLabel = 'Каталог';
                     ],
                     'options' => [
                         'placeholder' => 'Ваш телефон',
+                        'name' => 'phone',
                         'class' => 'header-form-phone'
                     ]
                 ]) ?>
@@ -161,17 +165,18 @@ $catalogLabel = 'Каталог';
             $this->registerJs(<<<JS
 $('.send2').on('beforeSubmit', function(e) {
     let form = $(this);
-    form.find("input[name='submit']").attr('disabled', 'disabled');
+    let submit = form.find("input[name='submit']").prop('disabled', true);
     
-    $.post(
-        '/ajax-feedback',
-        form.serialize(),
-        function (response) {
-            if(typeof(response.post.target)!= "undefined" && "yaCounter24717443" in window) {
+    $.post(form.attr('action'), form.serialize())
+        .done(function (response) {
+            if (response.post.target && window.yaCounter24717443) {
                 yaCounter24717443.reachGoal(response.post.target);
             }
-            form.find("input[name='submit']").attr('disabled', false);
             form.trigger('reset');
+            submit.val('Спасибо!');
+        })
+        .fail(function () {
+            submit.prop('disabled', false).val('Ошибка, повторите');
         });
     
     return false;

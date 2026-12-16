@@ -6,16 +6,24 @@ use Yii;
 use yii\base\Model;
 
 /**
- * ContactForm is the model behind the contact form.
+ * Заявка с форм сайта. Поля приходят без префикса: phone, name, mess...
  */
 class ContactForm extends Model
 {
     public $name;
+    public $phone;
     public $email;
-    public $subject;
-    public $body;
-    public $verifyCode;
+    public $mess;
+    /** @var string товар, по которому оставлена заявка */
+    public $model;
+    public $utm;
+    /** @var string цель Яндекс.Метрики */
+    public $target;
 
+    public function formName()
+    {
+        return '';
+    }
 
     /**
      * @inheritdoc
@@ -23,12 +31,14 @@ class ContactForm extends Model
     public function rules()
     {
         return [
-            // name, email, subject and body are required
-            [['name', 'email', 'subject', 'body'], 'required'],
-            // email has to be a valid email address
+            [['name', 'phone', 'email', 'mess', 'model', 'utm', 'target'], 'trim'],
+            ['phone', 'required'],
+            ['phone', 'string', 'max' => 50],
+            ['phone', 'match', 'pattern' => '/(\D*\d){10,}/', 'message' => 'Введите номер телефона полностью'],
             ['email', 'email'],
-            // verifyCode needs to be entered correctly
-            ['verifyCode', 'captcha'],
+            [['name', 'model', 'utm'], 'string', 'max' => 255],
+            ['mess', 'string', 'max' => 5000],
+            ['target', 'match', 'pattern' => '/^\w{1,50}$/'],
         ];
     }
 
@@ -38,23 +48,56 @@ class ContactForm extends Model
     public function attributeLabels()
     {
         return [
-            'verifyCode' => 'Verification Code',
+            'name' => 'Имя',
+            'phone' => 'Телефон',
+            'email' => 'Эл. почта',
+            'mess' => 'Сообщение',
         ];
     }
 
     /**
-     * Sends an email to the specified email address using the information collected by this model.
+     * Отправляет заявку менеджерам.
      *
-     * @param string $email the target email address
-     * @return bool whether the email was sent
+     * @return bool
      */
-    public function sendEmail($email)
+    public function sendEmail()
     {
-        return Yii::$app->mailer->compose()
-            ->setTo($email)
-            ->setFrom([$this->email => $this->name])
-            ->setSubject($this->subject)
-            ->setTextBody($this->body)
-            ->send();
+        $params = Yii::$app->params;
+
+        try {
+            $message = Yii::$app->mailer->compose(
+                ['html' => 'feedback-html', 'text' => 'feedback-text'],
+                [
+                    'requestType' => 'feedback',
+                    'post' => [
+                        'name' => $this->name,
+                        'phone' => $this->phone,
+                        'email' => $this->email,
+                        'message' => $this->mess,
+                        'model' => $this->model,
+                        'utm' => $this->utm,
+                    ],
+                ]
+            )
+                ->setTo($params['leadEmails'])
+                ->setFrom([$params['robotEmail'] => '12psb.ru'])
+                ->setSubject($params['leadSubject']);
+
+            if ($this->email) {
+                $message->setReplyTo($this->email);
+            }
+
+            $sent = $message->send();
+        } catch (\Throwable $e) {
+            Yii::error('Заявка не отправлена: ' . $e->getMessage(), __METHOD__);
+
+            return false;
+        }
+
+        if (!$sent) {
+            Yii::error('Заявка не отправлена: почтовый сервер не принял письмо', __METHOD__);
+        }
+
+        return $sent;
     }
 }

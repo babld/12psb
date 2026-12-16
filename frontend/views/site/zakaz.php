@@ -3,7 +3,7 @@ use app\components\Helper;
 $utmData = Helper::getUtmData();
 ?>
 <div class="overlay metal-bg cleafrix">
-    <h1>Интересует покупка <?=$name?>?</h1>
+    <h1>Интересует покупка <?= \yii\helpers\Html::encode($name) ?>?</h1>
     <div class="form-wrapper">
         <div class="border-emul overlay__manager-wrap">
             <div class="overlay__manager">
@@ -15,8 +15,8 @@ $utmData = Helper::getUtmData();
             </div>
         </div>
 
-        <form class="overlay__form send">
-            <input name="model" type="hidden" value="<?=$name?>" />
+        <?= \yii\helpers\Html::beginForm('/ajax-feedback', 'post', ['class' => 'overlay__form send']) ?>
+            <input name="model" type="hidden" value="<?= \yii\helpers\Html::encode($name) ?>" />
             <div class="border-emul mb-10">
                 <input type="text" name="name" placeholder="Ваше имя" />
             </div>
@@ -36,12 +36,7 @@ $utmData = Helper::getUtmData();
             <div class="border-emul clearfix">
                 <input name="submit" type="submit" value="Связаться со мной" class="but-default overlay__button"/>
             </div>
-        </form>
+        <?= \yii\helpers\Html::endForm() ?>
     </div>
-    <script>
-
-        $("form.overlay__form").staFeedback();
-
-    </script>
     <div class="clear"></div>
 </div>

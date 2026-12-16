@@ -54,47 +54,6 @@ __webpack_require__(/*! ./plugins/jquery.staFeedback */ "./frontend/assets/src/j
 
 /***/ }),
 
-/***/ "./frontend/assets/src/js/components/common/feedback.js":
-/*!**************************************************************!*\
-  !*** ./frontend/assets/src/js/components/common/feedback.js ***!
-  \**************************************************************/
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-/* provided dependency */ var backbone = __webpack_require__(/*! backbone */ "./node_modules/backbone/backbone.js");
-/* provided dependency */ var $ = __webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery-exposed.js");
-// var variables = require('services/variables');
-// var cart = require('services/cart');
-// var winSrv = require('services/window');
-
-module.exports = backbone.View.extend({
-    el: '.feedback',
-
-    events: {
-        'beforeSubmit .feedback__form': 'onFeedbackFormBeforeSubmit'
-    },
-
-    initialize: function initialize() {
-        this.ui = {
-            $form: this.$('.feedback__form')
-        };
-    },
-
-    onFeedbackFormBeforeSubmit: function onFeedbackFormBeforeSubmit() {
-        $.post(
-            this.ui.$form.attr('action'),
-            this.ui.$form.serialize(),
-            function() {
-                $('.feedback').empty().append('<div class="thankyou-message">Спасибо</div>');
-            }
-        );
-
-        return false;
-    }
-});
-
-
-/***/ }),
-
 /***/ "./frontend/assets/src/js/components/common/header.js":
 /*!************************************************************!*\
   !*** ./frontend/assets/src/js/components/common/header.js ***!
@@ -392,9 +351,7 @@ module.exports = backbone.View.extend({
             $.cookie('ispopup', 0, { expires: 90, path: "/" });
         }
 
-        $("form.send").each(function (i) {
-            $(this).staFeedback();
-        });
+        $("form.send").staFeedback();
 
         $('.feedback-call').on("click", function (e) {
             e.preventDefault(); // avoids calling preview.php
@@ -440,16 +397,6 @@ module.exports = backbone.View.extend({
             }); // ajax
         }); // on
 
-        $('.review__form').on('beforeSubmit', function(e) {
-            $.post('/site/feedback', $(e.currentTarget).serialize(), function(responce) {
-                if(responce.success == 'success') {
-                    $(e.currentTarget).parent().addClass('review-form_success');
-                }
-            });
-
-            return false;
-        });
-
         $('.video__item-link').magnificPopup({
             disableOn: 700,
             type: 'iframe',
@@ -473,12 +420,10 @@ module.exports = backbone.View.extend({
 
 /* provided dependency */ var $ = __webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery-exposed.js");
 var Page = __webpack_require__(/*! components/page/page */ "./frontend/assets/src/js/components/page/page.js");
-var Feedback = __webpack_require__(/*! components/common/feedback */ "./frontend/assets/src/js/components/common/feedback.js");
 
 module.exports = Page.extend({
     initialize: function initialize() {
         Page.prototype.initialize.apply(this, arguments);
-        new Feedback();
         $(".tovar__gallery").owlCarousel({
             items: 1,
             autoplay: false,
@@ -491,7 +436,11 @@ module.exports = Page.extend({
         $('.fancybox').fancybox({
             padding: 15,
             scrolling: 'auto',
-            wrapCSS: "order-wrap"
+            wrapCSS: "order-wrap",
+            afterShow: function () {
+                // форма заказа приходит по ajax (site/zakaz)
+                $('.fancybox-inner form.send').staFeedback();
+            }
         });
     }
 });
@@ -558,94 +507,63 @@ setVolume:function(b){this.element.volume=b},trackEnded:function(){this.skipTo.a
 /***/ (function(__unused_webpack_module, __unused_webpack_exports, __webpack_require__) {
 
 /* provided dependency */ var jQuery = __webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery-exposed.js");
+/**
+ * Форма заявки: проверяет поля и отправляет их в AjaxFeedbackController.
+ * Адрес берётся из action формы, CSRF-токен лежит в скрытом поле (Html::beginForm).
+ */
 (function( $ ){
-    $.fn.staFeedback = function(options) {
+    $.fn.staFeedback = function() {
+        return this.each(function () {
+            var $form = $(this);
+            var $submit = $form.find("input[name='submit']");
 
-        var settings = $.extend({
-            'overlay' : false
-        }, options);
+            function onSuccess(response) {
+                var target = response.post && response.post.target;
 
-	    var thisForm = this;
+                if (target && window.yaCounter24717443) {
+                    window.yaCounter24717443.reachGoal(target);
+                }
 
-	    thisForm.validate({
-            rules: {
-                name: {
-                    required:true
-                },
-                phone: {
-                    required:true
-					//ruPhoneFormat: true
-                },
-	            email: {
-		            required: true,
-		            email: true
-	            }//,
-	            /*mess: {
-		            required: true
-	            }*/
-            },
-
-            messages: {
-                name: {
-                    required: "Представьтесь пожалуйста"
-                },
-                phone: {
-                    required: "Введите телефон"
-                },
-	            email: {
-		            required: "Введите email",
-		            email: "Email введен не корректно"
-	            },
-	            mess: {
-		            required: "Введите сообщение"
-	            }
-            },
-
-            errorPlacement: function(error, element) {
-                error.insertBefore(element);
-            },
-
-	        /*highlight: function(element, errorClass, validClass) {
-		        var e = $(element);
-		        e.addClass(errorClass);
-		        $('#' + e.attr('name') + 'error1').parent().addClass('error1');
-	        },
-	        unhighlight: function(element, errorClass, validClass) {
-		        var e = $(element);
-		        e.removeClass(errorClass);
-		        $('#' + e.attr('name') + 'error1').parent().removeClass('error1');
-	        },*/
-
-            submitHandler: function submit(form) {
-                return false;
+                $form.closest('.form-wrapper').html("<div class='thankyou-bot'>Спасибо за заказ. <br/><span>Мы свяжемся с Вами в ближайшее время</span></div>");
             }
+
+            function onFail(xhr) {
+                var errors = xhr.responseJSON && xhr.responseJSON.errors;
+                var text = errors
+                    ? $.map(errors, function (error) { return error; }).join(' ')
+                    : 'Не удалось отправить заявку. Позвоните нам, пожалуйста.';
+
+                $submit.prop('disabled', false);
+                $form.find('.form-error').remove();
+                $('<div class="form-error error"></div>').text(text).insertBefore($submit);
+            }
+
+            $form.validate({
+                rules: {
+                    name: { required: true },
+                    phone: { required: true },
+                    email: { required: true, email: true }
+                },
+                messages: {
+                    name: { required: 'Представьтесь пожалуйста' },
+                    phone: { required: 'Введите телефон' },
+                    email: {
+                        required: 'Введите email',
+                        email: 'Email введен не корректно'
+                    }
+                },
+                errorPlacement: function (error, element) {
+                    error.insertBefore(element);
+                },
+                submitHandler: function () {
+                    $submit.prop('disabled', true);
+                    $.post($form.attr('action'), $form.serialize()).done(onSuccess).fail(onFail);
+
+                    return false;
+                }
+            });
         });
-
-		//this.find("input[name='phone']").mask("9(999) 999-99-99");
-
-        /*function submit(form){
-	        $.post(
-                '/ajax-feedback.php',
-                $(form).serialize(),
-                parseResponce);
-
-	        $(thisForm).find("input[name='submit']").attr('disabled', 'disabled');
-        };*/
-
-        function parseResponce(response) {
-            if(typeof(response.post.target)!= "undefined" && "yaCounter24717443" in window) {
-                yaCounter24717443.reachGoal(response.post.target);
-            }
-            if(!settings.overlay) {
-                $(".form-wrapper").replaceWith("<div class='thankyou-bot'>Спасибо за заказ. <br/><span>Мы свяжемся с Вами в ближайшее время</span></div>");
-            } else {
-                $(".lightbox-wrap").replaceWith("<div class='thankyou'>Спасибо за заказ.<br/><span>Мы свяжемся с Вами в ближайшее время.</span></div>");
-            }
-            thisForm.trigger('reset');
-
-	        $(thisForm).find("input[name='submit']").removeAttr('disabled');
-        }
-    }
+    };
 })(jQuery);
 
 

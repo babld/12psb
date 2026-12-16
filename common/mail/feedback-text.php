@@ -1,10 +1,22 @@
-<?php if($requestType == 'feedback'):?>
-    Здравствуйте. На вашем сайте <?= \Yii::$app->name ?> была оставлена заявка:\n
-<?php else : ?>
-    Здравствуйте. На вашем сайте <?= \Yii::$app->name ?> был оставлен отзыв:\n
-<?php endif ?>
-<?= !empty($post['name']) ? 'Имя: ' . $post['name'] . '\n': '' ?>
-<?= !empty($post['phone']) ? 'Телефон: ' . $post['phone'] . '\n': '' ?>
-<?= !empty($post['email']) ? 'Эл. почта: ' . $post['email'] . '\n': '' ?>
-<?= !empty($post['message']) ? 'Сообщение: ' . $post['message'] . '\n': '' ?>
-\n\n
+<?php
+/**
+ * @var array $post
+ * @var string $requestType
+ */
+$labels = [
+    'name' => 'Имя',
+    'phone' => 'Телефон',
+    'email' => 'Эл. почта',
+    'model' => 'Товар',
+    'message' => 'Сообщение',
+    'utm' => 'UTM метка',
+];
+
+$what = $requestType == 'feedback' ? 'была оставлена заявка' : 'был оставлен отзыв';
+echo 'Здравствуйте. На вашем сайте ' . Yii::$app->name . " $what:\n\n";
+
+foreach ($labels as $key => $label) {
+    if (!empty($post[$key])) {
+        echo "$label: {$post[$key]}\n";
+    }
+}

@@ -50,7 +50,25 @@ $model = new ProductReview();
         'onClick' => "if(window.yaCounter23212990) { yaCounter23212990.reachGoal('RASHET'); return true;}"
     ]) ?>
 
-    <?php ActiveForm::end() ?>
+    <?php
+    ActiveForm::end();
+
+    // Обработчик здесь, а не в JS-бандле: у бандла свой экземпляр jQuery,
+    // и событие beforeSubmit от yii.activeForm до него не доходит.
+    $this->registerJs(<<<JS
+$('.review__form').on('beforeSubmit', function () {
+    let form = $(this);
+
+    $.post(form.attr('action'), form.serialize()).done(function (response) {
+        if (response && response.success === 'success') {
+            form.parent().addClass('review-form_success');
+        }
+    });
+
+    return false;
+});
+JS);
+    ?>
     <div class="review-form__thankyou-message">
         Ваш отзыв отправлен на модерацию. Спасибо.
     </div>

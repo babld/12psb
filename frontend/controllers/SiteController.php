@@ -8,7 +8,6 @@ use common\models\Page;
 use common\models\UserReview;
 use common\models\Video;
 use frontend\components\Helpers;
-use frontend\models\ContactForm;
 use frontend\models\FeedbackMessForm;
 use yii\helpers\ArrayHelper;
 use yii\web\HttpException;
@@ -64,6 +63,11 @@ class SiteController extends Controller
 
     public function beforeAction($action)
     {
+        // parent::beforeAction() здесь не вызывается, поэтому CSRF проверяем сами
+        if ($action->id === 'feedback' && !Yii::$app->request->validateCsrfToken()) {
+            throw new HttpException(400, 'Не удалось проверить переданные данные.');
+        }
+
         $model = new SearchForm();
         if($model->load(Yii::$app->request->post()) && $model->validate()) {
             $query = Html::encode($model->query);
@@ -164,11 +168,8 @@ class SiteController extends Controller
     }
 
     public function actionZakaz($name) {
-        $model = new ContactForm();
-
         return $this->renderAjax('zakaz', [
             'name' => $name,
-//            'model' => $model,
         ]);
     }
 
@@ -422,7 +423,7 @@ class SiteController extends Controller
             'assigned_by_id' => 18,
             'source_id' => 5,
             'source_description' => $formName,
-            'comments' => '',
+            'comments' => ArrayHelper::getValue($model, 'message'),
             'phone' => [
                 ['VALUE' => $phone, 'VALUE_TYPE' => 'WORK']
             ],
@@ -435,23 +436,22 @@ class SiteController extends Controller
             'volume' => $volume, // Объем (строка) (если есть)
         ];
 
-        (new SendToBitrix())->send($bitrixData);
-
-        if (!method_exists($model, 'save')) {
-            return $this->sendEmails($formData, 'feedback');
-        }
-
-        if (!$model->save()) {
+        $isReview = method_exists($model, 'save');
+        if ($isReview && !$model->save()) {
             return;
         }
 
-        return $this->sendEmails($formData, 'review');
+        // Сначала письмо: сбой CRM не должен мешать заявке дойти до менеджеров.
+        $result = $this->sendEmails($formData, $isReview ? 'review' : 'feedback');
+        (new SendToBitrix())->send($bitrixData);
+
+        return $result;
     }
 
     public function sendEmails($formData, $requestType) {
         if($adminEmail = \Yii::$app->params['adminEmail']) {
             if(self::adminEmail($formData, $requestType)) {
-                if(!empty($formData['email']) and self::clientEmail($formData, $requestType)) {
+                if(empty($formData['email']) or self::clientEmail($formData, $requestType)) {
                     $return = ['success' => 'success'];
                 } else {
                     $return = ['success' => 'false', 'message' => 'client send error'];
@@ -478,7 +478,7 @@ class SiteController extends Controller
                 yii::$app->params['adminEmail']
             ])
             ->setFrom([yii::$app->params['robotEmail'] => 'Автоматическое уведомление'])
-            ->setSubject(yii::$app->params['feedbackSubject'])
+            ->setSubject(yii::$app->params[$requestType == 'feedback' ? 'leadSubject' : 'feedbackSubject'])
             ->send();
         if($mailer)
             return true;

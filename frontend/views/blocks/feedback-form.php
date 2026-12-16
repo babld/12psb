@@ -44,4 +44,28 @@ $utmData = Helper::getUtmData();
 <?php endif; ?>
 <?= YII_ENV == 'prod' ? '<input type="hidden" name="target" value="PRODUCT" />' : '' ?>
 <input name="submit" type="submit" class="but-default feedback__submit" value="Связаться со мной"/>
-<?php ActiveForm::end(); ?>
+<?php
+ActiveForm::end();
+
+// Обработчик здесь, а не в JS-бандле: у бандла свой экземпляр jQuery,
+// и событие beforeSubmit от yii.activeForm до него не доходит.
+$this->registerJs(<<<JS
+$('.feedback__form').on('beforeSubmit', function () {
+    let form = $(this);
+    let submit = form.find("input[name='submit']").prop('disabled', true);
+    let fail = function () {
+        submit.prop('disabled', false).val('Ошибка, повторите');
+    };
+
+    $.post(form.attr('action'), form.serialize())
+        .done(function (response) {
+            if (response.success === 'false') {
+                return fail();
+            }
+            $('.feedback').html('<div class="thankyou-message">Спасибо</div>');
+        })
+        .fail(fail);
+
+    return false;
+});
+JS);

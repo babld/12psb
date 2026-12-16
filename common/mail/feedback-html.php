@@ -1,10 +1,23 @@
-<?php if($requestType == 'feedback'):?>
-    <h1>Здравствуйте. На вашем сайте <?= \Yii::$app->name ?> была оставлена заявка:</h1>
-<?php else : ?>
-    <h1>Здравствуйте. На вашем сайте <?= \Yii::$app->name ?> был оставлен отзыв:</h1>
-<?php endif ?>
+<?php
+/**
+ * @var array $post
+ * @var string $requestType
+ */
+use yii\helpers\Html;
 
-<?= !empty($post['name']) ? '<p>Имя: ' . $post['name'] . '</p>': '' ?>
-<?= !empty($post['phone']) ? '<p>Телефон: ' . $post['phone'] . '</p>': '' ?>
-<?= !empty($post['email']) ? '<p>Эл. почта: ' . $post['email'] . '</p>': '' ?>
-<?= !empty($post['message']) ? '<p>Сообщение: ' . $post['message'] . '</p>': '' ?>
+$labels = [
+    'name' => 'Имя',
+    'phone' => 'Телефон',
+    'email' => 'Эл. почта',
+    'model' => 'Товар',
+    'message' => 'Сообщение',
+    'utm' => 'UTM метка',
+];
+?>
+<h1>Здравствуйте. На вашем сайте <?= Yii::$app->name ?> <?= $requestType == 'feedback' ? 'была оставлена заявка' : 'был оставлен отзыв' ?>:</h1>
+
+<?php foreach ($labels as $key => $label): ?>
+    <?php if (!empty($post[$key])): ?>
+        <p><?= $label ?>: <?= nl2br(Html::encode($post[$key])) ?></p>
+    <?php endif ?>
+<?php endforeach ?>

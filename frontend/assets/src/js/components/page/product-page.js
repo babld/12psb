@@ -1,10 +1,8 @@
 var Page = require('components/page/page');
-var Feedback = require('components/common/feedback');
 
 module.exports = Page.extend({
     initialize: function initialize() {
         Page.prototype.initialize.apply(this, arguments);
-        new Feedback();
         $(".tovar__gallery").owlCarousel({
             items: 1,
             autoplay: false,
@@ -17,7 +15,11 @@ module.exports = Page.extend({
         $('.fancybox').fancybox({
             padding: 15,
             scrolling: 'auto',
-            wrapCSS: "order-wrap"
+            wrapCSS: "order-wrap",
+            afterShow: function () {
+                // форма заказа приходит по ajax (site/zakaz)
+                $('.fancybox-inner form.send').staFeedback();
+            }
         });
     }
 });

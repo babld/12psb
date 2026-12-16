@@ -14,7 +14,7 @@ $utmData = Helper::getUtmData();
                     <span>Нужна консультация</span> по выбору оборудования для <br/>тестирования ТНВД и Common Rail?
                 </div>
                 <div class="form-wrapper">
-                    <form class="feedback-form send">
+                    <?= \yii\helpers\Html::beginForm('/ajax-feedback', 'post', ['class' => 'feedback-form send']) ?>
                         <div class="feedback-input-wrapper">
                             <textarea class="feedback-input feedback-textarea"
                                       placeholder="Ваше сообщение" name="mess"></textarea>
@@ -28,7 +28,7 @@ $utmData = Helper::getUtmData();
                         <?php endif; ?>
                         <?= YII_ENV == 'prod' ? '<input type="hidden" name="target" value="CALLBACK_BOT" />' : '' ?>
                         <input type="submit" name="submit" class="feedback-submit but-default" value="Получить консультацию"/>
-                    </form>
+                    <?= \yii\helpers\Html::endForm() ?>
                 </div>
             </div>
         </div>

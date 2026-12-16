@@ -20,9 +20,7 @@ module.exports = backbone.View.extend({
             $.cookie('ispopup', 0, { expires: 90, path: "/" });
         }
 
-        $("form.send").each(function (i) {
-            $(this).staFeedback();
-        });
+        $("form.send").staFeedback();
 
         $('.feedback-call').on("click", function (e) {
             e.preventDefault(); // avoids calling preview.php
@@ -67,16 +65,6 @@ module.exports = backbone.View.extend({
                 } // success
             }); // ajax
         }); // on
-
-        $('.review__form').on('beforeSubmit', function(e) {
-            $.post('/site/feedback', $(e.currentTarget).serialize(), function(responce) {
-                if(responce.success == 'success') {
-                    $(e.currentTarget).parent().addClass('review-form_success');
-                }
-            });
-
-            return false;
-        });
 
         $('.video__item-link').magnificPopup({
             disableOn: 700,
