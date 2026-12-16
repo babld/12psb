@@ -2,6 +2,7 @@
 namespace frontend\controllers;
 
 use app\components\SendToBitrix;
+use app\components\SpamFilter;
 use app\models\SearchForm;
 use common\models\FeedbackForm;
 use common\models\Page;
@@ -400,6 +401,10 @@ class SiteController extends Controller
             return ['success' => 'ok'];
         }
 
+        if (SpamFilter::isSpam()) {
+            throw new HttpException(400, 'Не удалось отправить форму, попробуйте ещё раз.');
+        }
+
         $model = new $modelName();
         if (!$model->load($postData)) {
             throw new HttpException(404 ,'Ошибка загрузки данных формы');
@@ -443,7 +448,10 @@ class SiteController extends Controller
 
         // Сначала письмо: сбой CRM не должен мешать заявке дойти до менеджеров.
         $result = $this->sendEmails($formData, $isReview ? 'review' : 'feedback');
-        (new SendToBitrix())->send($bitrixData);
+        // Отзывы лидами не считаем, в CRM идут только вопросы
+        if (!$isReview) {
+            (new SendToBitrix())->send($bitrixData);
+        }
 
         return $result;
     }

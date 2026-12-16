@@ -4,6 +4,7 @@ use frontend\assets\AppAsset;
 use common\widgets\Alert;
 use app\models\SearchForm;
 use app\components\Helper;
+use app\components\SpamFilter;
 use yii\widgets\ActiveForm;
 
 /**
@@ -12,6 +13,7 @@ use yii\widgets\ActiveForm;
 
 $modelSearch = new SearchForm();
 $utmData = Helper::getUtmData();
+SpamFilter::touch();
 
 AppAsset::register($this);
 $this->beginPage();

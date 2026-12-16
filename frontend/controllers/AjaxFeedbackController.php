@@ -3,9 +3,11 @@
 namespace frontend\controllers;
 
 use app\components\SendToBitrix;
+use app\components\SpamFilter;
 use frontend\models\ContactForm;
 use Yii;
 use yii\filters\VerbFilter;
+use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\Response;
 
@@ -34,6 +36,10 @@ class AjaxFeedbackController extends Controller
 
     public function actionIndex()
     {
+        if (SpamFilter::isSpam()) {
+            throw new BadRequestHttpException('Не удалось отправить заявку, попробуйте ещё раз.');
+        }
+
         $form = new ContactForm();
         $form->load(Yii::$app->request->post());
 
