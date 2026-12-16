@@ -51,11 +51,6 @@ if (isset($this->params['pageComponent'])) {
 <?php $this->beginBody();
 $catalogLabel = 'Каталог';
 ?>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5GF6P9Q"
-                  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-
 <div class="fixed-menu">
     <div class="container">
         <div class="navigator navbar">
@@ -175,9 +170,6 @@ $('.send2').on('beforeSubmit', function(e) {
             if(typeof(response.post.target)!= "undefined" && "yaCounter24717443" in window) {
                 yaCounter24717443.reachGoal(response.post.target);
             }
-            if (typeof(response.post.target)!= "undefined" && "ga" in window) {
-                ga('send', 'event', response.post.target, '2');
-            }
             form.find("input[name='submit']").attr('disabled', false);
             form.trigger('reset');
         });
@@ -188,7 +180,7 @@ $('.send2').on('beforeSubmit', function(e) {
 JS, \yii\web\View::POS_END)
             ?>
 
-            <form class="search-form" action="/search" <?= YII_ENV == 'prod' ? "onsubmit=\"if ('ga' in window) { ga('send', 'event', 'SEARCH', '2');} yaCounter24717443.reachGoal('SEARCH'); return true;\"" : ""?>>
+            <form class="search-form" action="/search" <?= YII_ENV == 'prod' ? "onsubmit=\"yaCounter24717443.reachGoal('SEARCH'); return true;\"" : ""?>>
                 <input type="text" name="query" class="search-form__input" placeholder="Поиск.." value="<?=Yii::$app->getRequest()->getQueryParam('query');?>"/>
                 <button type="submit" value="" class="search-form__submit fa fa-search"></button>
             </form>
