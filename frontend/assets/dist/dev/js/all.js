@@ -512,6 +512,17 @@ setVolume:function(b){this.element.volume=b},trackEnded:function(){this.skipTo.a
  * Адрес берётся из action формы, CSRF-токен лежит в скрытом поле (Html::beginForm).
  */
 (function( $ ){
+    // 8 900 ... и 7 900 ... при вставке и автозаполнении: код страны уже есть в маске
+    function stripCountryCode(value) {
+        var digits = String(value).replace(/\D/g, '');
+
+        return digits.length === 11 && /^[78]/.test(digits) ? digits.slice(1) : value;
+    }
+
+    $.validator.addMethod('fullPhone', function (value) {
+        return value.replace(/\D/g, '').length === 11;
+    }, 'Введите номер полностью');
+
     $.fn.staFeedback = function() {
         return this.each(function () {
             var $form = $(this);
@@ -538,10 +549,20 @@ setVolume:function(b){this.element.volume=b},trackEnded:function(){this.skipTo.a
                 $('<div class="form-error error"></div>').text(text).insertBefore($submit);
             }
 
+            // Inputmask 5 из фреймворка (его подключает форма в шапке). Версия 3 из бандла
+            // теряет ввод мобильных клавиатур, а v5 загружается позже бандла, поэтому ждём ready.
+            $(function () {
+                window.Inputmask({
+                    mask: '+7 (999) 999-99-99',
+                    onBeforeMask: stripCountryCode,
+                    onBeforePaste: stripCountryCode
+                }).mask($form.find("input[name='phone']").get());
+            });
+
             $form.validate({
                 rules: {
                     name: { required: true },
-                    phone: { required: true },
+                    phone: { required: true, fullPhone: true },
                     email: { required: true, email: true }
                 },
                 messages: {

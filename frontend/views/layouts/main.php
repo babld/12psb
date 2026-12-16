@@ -173,13 +173,21 @@ $('.send2').on('beforeSubmit', function(e) {
                 yaCounter24717443.reachGoal(response.post.target);
             }
             form.trigger('reset');
-            submit.val('Спасибо!');
+            submit.prop('disabled', false).val('Жду звонка');
+            document.getElementById('thanks-modal').showModal();
         })
         .fail(function () {
             submit.prop('disabled', false).val('Ошибка, повторите');
         });
     
     return false;
+});
+
+// клик по затемнению закрывает окно
+$('#thanks-modal').on('click', function (e) {
+    if (e.target === this) {
+        this.close();
+    }
 });
 
 JS, \yii\web\View::POS_END)
@@ -192,7 +200,56 @@ JS, \yii\web\View::POS_END)
         </div>
     </div>
 </div>
+<dialog id="thanks-modal" class="thanks-modal" aria-labelledby="thanks-modal-title">
+    <form method="dialog" class="thanks-modal__body">
+        <button class="thanks-modal__close" aria-label="Закрыть">&times;</button>
+        <div id="thanks-modal-title" class="thanks-modal__title">Спасибо!</div>
+        <p>Ваша заявка принята.<br/>Мы скоро с вами свяжемся.</p>
+        <button class="but-default thanks-modal__ok" autofocus>Хорошо</button>
+    </form>
+</dialog>
 <style>
+    .thanks-modal {
+        width: 420px;
+        max-width: calc(100% - 30px);
+        margin: auto;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+        text-align: center;
+    }
+    .thanks-modal::backdrop {
+        background: rgba(0, 0, 0, .6);
+    }
+    .thanks-modal__body {
+        position: relative;
+        padding: 40px 30px 30px;
+        font-size: 18px;
+        line-height: 1.5;
+    }
+    .thanks-modal__title {
+        margin-bottom: 10px;
+        font-size: 30px;
+        font-weight: bold;
+    }
+    .thanks-modal__close {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        border: none;
+        background: none;
+        font-size: 30px;
+        line-height: 1;
+        color: #777;
+    }
+    .thanks-modal__ok {
+        float: none;
+        display: inline-block;
+        margin-top: 15px;
+        padding: 8px 40px;
+        border: none;
+    }
     .header-form-submit {
         position: absolute;
         right: 0;

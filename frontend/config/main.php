@@ -12,6 +12,13 @@ return [
     'bootstrap' => ['log'],
     'controllerNamespace' => 'frontend\controllers',
     'components' => [
+        'assetManager' => [
+            'bundles' => [
+                // Бандл сайта всегда раньше jQuery фреймворка. Иначе на страницах с формами в контенте
+                // (карточка товара) порядок меняется: dev-бандл падает, а Inputmask остаётся старым.
+                \yii\web\JqueryAsset::class => ['depends' => [\frontend\assets\AppAsset::class]],
+            ],
+        ],
         'request' => [
             'csrfParam' => '_csrf-frontend',
         ],
